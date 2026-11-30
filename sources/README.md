@@ -1,5 +1,5 @@
 # sources
 
-話す内容の元になる資料を置く。登壇の原稿、書籍や記事の原稿、社内資料、メモなど。Markdown やテキストだと Claude が読みやすい。
+Source material for your talks: talk scripts, book or article drafts, internal documents, notes. Markdown or plain text is easiest for Claude to read.
 
-スキルは案を作る前にここを読み、スライドの言葉と数字をこの資料にそろえる。
+Before making drafts, the skill reads this folder and matches the wording and numbers on the slides to it.

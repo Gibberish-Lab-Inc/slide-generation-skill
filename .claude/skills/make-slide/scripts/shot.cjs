@@ -1,11 +1,11 @@
-// HTML スライドの指定ページを 1920×1080 の PNG に撮る。--pdf を付けると全体を PDF に書き出す。
+// Screenshot pages of an HTML deck as 1920x1080 PNGs. With --pdf, also export the whole deck to PDF.
 //
-// 使い方:
-//   node .claude/skills/make-slide/scripts/shot.cjs <index.html> [ページ番号...] [--out 保存先] [--pdf 出力.pdf]
-//   ページ番号を省くと全ページを撮る。
+// Usage:
+//   node .claude/skills/make-slide/scripts/shot.cjs <index.html> [page numbers...] [--out dir] [--pdf out.pdf]
+//   Without page numbers, shoots every page.
 //
-// playwright が要る（Claude Code on the web には入っている）。
-// 手元で動かすなら npm i -D playwright && npx playwright install chromium。
+// Requires playwright (preinstalled on Claude Code on the web).
+// Locally: npm i -D playwright && npx playwright install chromium
 const path = require("path");
 const fs = require("fs");
 const { chromium } = require("playwright");
@@ -22,7 +22,7 @@ const out = opt("--out") || "shots";
 const pdf = opt("--pdf");
 const [html, ...pageArgs] = args;
 if (!html) {
-  console.error("使い方: node shot.cjs <index.html> [ページ番号...] [--out 保存先] [--pdf 出力.pdf]");
+  console.error("Usage: node shot.cjs <index.html> [page numbers...] [--out dir] [--pdf out.pdf]");
   process.exit(1);
 }
 const url = "file://" + path.resolve(html);
@@ -52,7 +52,7 @@ const url = "file://" + path.resolve(html);
     await page.pdf({ path: pdf, width: "1920px", height: "1080px", printBackground: true });
     const buf = fs.readFileSync(pdf, "latin1");
     const pdfPages = (buf.match(/\/Type\s*\/Page[^s]/g) || []).length;
-    console.log(`${pdf}  slides=${total} pdf_pages=${pdfPages}${pdfPages === total ? "" : "  ← 枚数が合わない"}`);
+    console.log(`${pdf}  slides=${total} pdf_pages=${pdfPages}${pdfPages === total ? "" : "  <- page count mismatch"}`);
   } else {
     console.log(`slides=${total}`);
   }

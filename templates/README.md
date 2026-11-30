@@ -1,37 +1,37 @@
-# テンプレート
+# Templates
 
-スライドの見た目の見本を、テンプレートごとに1フォルダで置く。スキル `make-slide` は、指定されたテンプレートのフォルダを読んで、その見た目に合わせて案を作り、HTML を組む。
+One folder per slide look. The `make-slide` skill reads the chosen template's folder, makes drafts in that look, and builds the HTML with it.
 
-## 1つのテンプレートに置くもの
-
-```
-templates/<テンプレート名>/
-  TEMPLATE.md   見た目の決まり（色、書体、部品、案の構成の候補）。スキルが最初に読む
-  style.txt     画像生成のプロンプトに毎回入れる見た目の指定（英語）
-  reference/    お手本のスライド画像（PNG、16:9）。画像生成に参考画像として渡す
-  base.html     新しいデッキの土台になる HTML。部品の CSS と見本のスライドが入っている
-  assets/       base.html が使う画像（矢印のアイコンなど）
-```
-
-## テンプレートを足す
-
-スキル `make-template`（`.claude/skills/make-template/SKILL.md`）に頼む。お手本のスライドの画像（または PDF、PowerPoint）を渡して、次のように書けばよい。
+## What a template contains
 
 ```
-この画像に合わせて、テンプレート acme-blue を作って登録して。
+templates/<template-name>/
+  TEMPLATE.md   The look's rules (colors, fonts, components, candidate layouts). The skill reads this first
+  style.txt     Style description added to every image-generation prompt (English)
+  reference/    Reference slide images (PNG, 16:9). Passed to image generation as references
+  base.html     HTML base for new decks. Contains the component CSS and sample slides
+  assets/       Images used by base.html (arrow icons, etc.)
 ```
 
-スキルは見た目を読み取って `templates/<名前>/` に上の5つを作り、HTML で組んだ見本をお手本と並べて見比べ、ずれを直してから、下の一覧と README に登録する。
+## Adding a template
 
-手で作るときは、`templates/navy-mincho/` をまるごと写し、`reference/`、`style.txt`、`TEMPLATE.md`、`base.html` の順に直す。
+Ask the `make-template` skill (`.claude/skills/make-template/SKILL.md`). Hand it reference slide images (or a PDF or PowerPoint file) and say something like:
 
-## 使うテンプレートの指定
+```
+Make a template called acme-blue that matches these images, and register it.
+```
 
-- 頼むときに「テンプレート navy-mincho で」と書く
-- いつも同じものを使うなら、リポジトリ直下の `CLAUDE.md` の「既定のテンプレート」を書き換える
+The skill reads the look, creates the five items above in `templates/<name>/`, builds sample slides in HTML, compares them side by side with the references and fixes the differences, then adds the template to the list below and to the README.
 
-## 一覧
+To do it by hand, copy `templates/navy-mincho/` as a whole and edit `reference/`, `style.txt`, `TEMPLATE.md`, and `base.html` in that order.
 
-| 名前 | 見た目 |
+## Choosing a template
+
+- Name it in your request, e.g. "use the navy-mincho template"
+- To always use the same one, change "Default template" in the root `CLAUDE.md`
+
+## List
+
+| Name | Look |
 | --- | --- |
-| navy-mincho | 白地に紺の帯と角丸カード、明朝体、強調は赤。図とアイコンで説明する研修や登壇の資料向け |
+| navy-mincho | White background with navy bands and rounded cards, Japanese Mincho type, red for emphasis. For training and talk decks that explain with diagrams and icons |

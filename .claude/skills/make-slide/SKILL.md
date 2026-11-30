@@ -1,86 +1,89 @@
 ---
 name: make-slide
-description: 1920×1080 の HTML スライドに新しいページを足す・作り直す。templates/ のテンプレートを見本に、OpenAI の画像生成で構成の違う案を3つ作って選んでもらい、選ばれた案を HTML で組み直して PDF に書き出す。「スライドを作って」「このページを入れたい」「画像生成で案を出して」と頼まれたときに使う。
+description: Add or rework pages in a 1920×1080 HTML slide deck. Uses a template in templates/ as the visual reference, generates three drafts with different layouts via OpenAI image generation, lets the user pick one, rebuilds it in HTML, and exports PDF. Use when asked to make slides, add a page, or generate slide drafts (e.g. "スライドを作って", "このページを入れたい", "画像生成で案を出して").
 ---
 
-# スライドを作る（案を3つ → 選ぶ → HTML → PDF）
+# Build a slide (3 drafts → pick → HTML → PDF)
 
-1枚ずつ、画像生成で構成の違う案を3つ出し、選ばれた案を HTML で組み直す。生成した画像はそのまま貼らない。文字を直せず、書体と色がページごとにずれるため。
+Work one page at a time. Generate three drafts with different layouts, then rebuild the chosen one in HTML. Never paste a generated image onto a slide: its text cannot be fixed, and fonts and colors drift from page to page.
 
-## 0. 前提を確かめる
+Talk to the user in the language they write in. Slide text stays in the language of the deck.
 
-- 環境変数 `OPENAI_API_KEY` があるか（値は表示しない）。なければ、クラウド環境の「環境変数」に登録してもらう
-- `api.openai.com` に出られるか。出られなければ、クラウド環境のネットワークアクセスで許可してもらう
-- どのテンプレートを使うか。ユーザーの指定 → `CLAUDE.md` の「既定のテンプレート」→ デッキの `index.html` 冒頭の `template:` の順で決める
+## 0. Check prerequisites
 
-## 1. 中身を決める
+- `OPENAI_API_KEY` is set (never print its value). If not, ask the user to add it to the cloud environment's environment variables
+- `api.openai.com` is reachable. If not, ask the user to allow it in the cloud environment's network access
+- Which template to use, in this order: what the user asked for → "Default template" in `CLAUDE.md` → the `template:` line at the top of the deck's `index.html`
 
-- そのページで言いたいこと、載せる文言、数字と出典、どのページの後ろに入れるかを確かめる
-- 話す内容の元になる資料（`sources/` など）があれば読み、言葉と数字をそろえる。資料に書いていないことを足さない
-- 言いたいことが2つ以上あるなら、1ページに詰めずにページを分ける案を示す
+## 1. Decide the content
 
-## 2. テンプレートを読む
+- Confirm the point of the page, the exact wording, any numbers and their sources, and where the page goes in the deck
+- If there is source material (`sources/` etc.), read it and match wording and numbers. Do not add anything the material does not say
+- If the page tries to say two or more things, suggest splitting it into separate pages
+- Write the headline as the conclusion in one sentence (two lines max), not as a topic label
 
-`templates/<テンプレート>/TEMPLATE.md` を読む。ここに色、書体、部品、案の出し方の決まりがある。
+## 2. Read the template
 
-- 参考画像は、作りたいページに近い構成のものを2〜3枚選ぶ。`templates/<テンプレート>/reference/` と、このデッキで撮ったページ（4. の撮影）から選ぶ
-- 見た目の指定は `templates/<テンプレート>/style.txt` をそのまま使う
+Read `templates/<template>/TEMPLATE.md`. It defines the colors, fonts, components, and candidate layouts.
 
-## 3. 案を3つ作る
+- Pick 2–3 reference images close to the page you want, from `templates/<template>/reference/` and from pages already shot in this deck (step 5)
+- Use `templates/<template>/style.txt` as the style description, unchanged
 
-3案は色だけを変えず、構成から変える。TEMPLATE.md に構成の候補があればそこから選ぶ。なければ次の3つを基本にする。
+## 3. Make three drafts
 
-- 上に見出しと図、下に紺の帯（一言のまとめ）
-- 左に帯、右に本文
-- 中央に大きな一言
+Vary the layout, not just the colors. Pick from the candidate layouts in TEMPLATE.md. If there are none, start from these three:
+
+- Headline and diagram on top, a navy band at the bottom with a one-line summary
+- A band on the left, body on the right
+- One big statement in the center
 
 ```bash
 python3 .claude/skills/make-slide/scripts/generate_drafts.py \
-  --style templates/<テンプレート>/style.txt \
-  --ref <参考画像1> --ref <参考画像2> \
-  --content "載せる文言を日本語のまま。見出し、箱の中身、数字、出典" \
-  --variant "構成A を英語で" --variant "構成B を英語で" --variant "構成C を英語で" \
-  --out decks/<デッキ>/drafts/<ページ名>
+  --style templates/<template>/style.txt \
+  --ref <reference 1> --ref <reference 2> \
+  --content "The exact slide text in the deck's language: headline, box contents, numbers, sources" \
+  --variant "Layout A, in English" --variant "Layout B, in English" --variant "Layout C, in English" \
+  --out decks/<deck>/drafts/<page-name>
 ```
 
-- 3案は並列で作られ、`<ページ名>-a.png`〜`-c.png` に保存される
-- 保存したら画像を開いて、文言の誤りと崩れを確かめる。崩れた案はその1件だけ作り直す
-- 3案を表で短く比べ、おすすめと理由を添えて選んでもらう。案から足し引きしたいこと（「イラストは要らない」「下の帯を外す」など）もここで聞く
+- The three drafts are generated in parallel and saved as `<page-name>-a.png` to `-c.png`
+- Open each image and check for wrong text and broken layout. Regenerate only the broken draft
+- Compare the three in a short table, recommend one with a reason, and let the user choose. Ask here for anything to add or remove ("no illustration", "drop the bottom band", etc.)
 
-## 4. HTML で組む
+## 4. Build it in HTML
 
-- デッキがなければ `templates/<テンプレート>/base.html` と `assets/` を `decks/<デッキ>/` に写し、見本のスライドを消してから始める
-- 選ばれた案を見本に `<section class="slide"><div class="canvas">…</div></section>` を足す。canvas の中は 1920×1080 の px で組む
-- 色と部品は base.html の CSS（`:root` の変数と部品のクラス）を使う。トークン外の色を直書きしない
-- 案から外した要素の分は、文字を大きくするなどで埋める
-- ページ番号の表記があるテンプレートでは、差し込んだ後ろのページの番号を順にずらす
+- If the deck does not exist yet, copy `templates/<template>/base.html` and `assets/` to `decks/<deck>/` and delete the sample slides first
+- Using the chosen draft as the model, add `<section class="slide"><div class="canvas">…</div></section>`. Lay out the canvas in px on a 1920×1080 grid
+- Use the CSS in base.html (`:root` variables and component classes) for colors and components. Do not hard-code colors outside the tokens
+- Fill the space left by removed elements, for example by enlarging text
+- If the template shows page numbers, renumber the pages after the inserted one
 
-## 5. 撮って確かめる
+## 5. Shoot and check
 
 ```bash
-node .claude/skills/make-slide/scripts/shot.cjs decks/<デッキ>/index.html <ページ番号...> --out decks/<デッキ>/shots
+node .claude/skills/make-slide/scripts/shot.cjs decks/<deck>/index.html <page numbers...> --out decks/<deck>/shots
 ```
 
-撮った PNG を見て次を確かめる。
+Look at the PNGs and check:
 
-- 文字が箱からはみ出していない。左右の余白が 100px 前後ある
-- 選んだ案と見比べて、構成が崩れていない。ほかのページと並べて違和感がない
+- No text overflows its box. Left and right margins are around 100px
+- The layout matches the chosen draft and sits well next to the other pages
 
-## 6. PDF に書き出す
+## 6. Export PDF
 
 ```bash
-node .claude/skills/make-slide/scripts/shot.cjs decks/<デッキ>/index.html --out decks/<デッキ>/shots --pdf decks/<デッキ>/slides.pdf
+node .claude/skills/make-slide/scripts/shot.cjs decks/<deck>/index.html --out decks/<deck>/shots --pdf decks/<deck>/slides.pdf
 ```
 
-`slides=` と `pdf_pages=` が一致することを確かめる。合わなければ、どこかのページが2ページに割れている。
+Check that `slides=` equals `pdf_pages=`. If not, some page is splitting across two PDF pages.
 
-## 7. 片付ける
+## 7. Wrap up
 
-- 案の画像（drafts/）は、選んでもらった後にコミットして履歴に残すか、消すかをユーザーに合わせる
-- 変更したこと、確かめたこと、確かめていないことを報告する
+- Ask the user whether to commit the draft images (`drafts/`) to keep the history, or delete them
+- Report what changed, what you checked, and what you did not check
 
-## エラー時
+## Errors
 
-- `HTTP 401` → APIキーが違う。`HTTP 403` や接続できない → ネットワークの許可を確かめる
-- `HTTP 400` で size やモデルの指定が通らない → `--size 1536x1024` や `--model gpt-image-2` で試し、ユーザーに伝える
-- 生成画像の日本語が崩れた → その案だけ作り直す。直らなければ崩れたまま見せ、HTML にする段で直すと伝える
+- `HTTP 401` → wrong API key. `HTTP 403` or connection failure → check network access
+- `HTTP 400` rejecting size or model → retry with `--size 1536x1024` or `--model gpt-image-2`, and tell the user
+- Garbled text in a generated draft → regenerate that draft only. If it stays garbled, show it anyway and say the text will be fixed in the HTML step

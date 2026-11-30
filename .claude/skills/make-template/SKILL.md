@@ -1,72 +1,74 @@
 ---
 name: make-template
-description: お手本のスライド（画像、PDF、PowerPoint、既存のデッキ）から、スキル make-slide が使うテンプレートを templates/<名前>/ に作り、一覧に登録する。「この画像に合わせてテンプレートを作って」「自社の見た目のテンプレートを足して」「テンプレートを登録して」と頼まれたときに使う。
+description: Build a template for the make-slide skill in templates/<name>/ from reference slides (images, PDF, PowerPoint, or an existing deck), then register it in the template lists. Use when asked to make a template from images, add a company or event look, or register a template (e.g. "この画像に合わせてテンプレートを作って", "テンプレートを登録して").
 ---
 
-# テンプレートを作って登録する
+# Build and register a template
 
-お手本のスライドから見た目を読み取り、`templates/<名前>/` に make-slide が使う5つのもの（TEMPLATE.md、style.txt、reference/、base.html、assets/）をそろえる。最後に一覧に登録する。
+Read the look of the reference slides and create the five things make-slide uses in `templates/<name>/` (TEMPLATE.md, style.txt, reference/, base.html, assets/). Then register the template in the lists.
 
-見本は `templates/navy-mincho/`。ファイルの役割と書き方はこれに合わせる。
+The model to follow is `templates/navy-mincho/`. Match its file roles and how they are written.
 
-## 0. 受け取るものを確かめる
+Talk to the user in the language they write in.
 
-- お手本：PNG か JPG の画像が一番よい。構成の違うスライドを4〜10枚。表紙、本文、図、グラフ、まとめが混ざっていると、案の幅が出る
-- PDF なら `pdftoppm -png -r 100 お手本.pdf sources/template-src/page` で画像にする。PowerPoint や Keynote なら `soffice --headless --convert-to pdf` で PDF にしてから同じようにする。どちらのコマンドもなければ、PNG に書き出して置いてもらう
-- テンプレートの名前：英小文字とハイフン（`acme-blue` など）。決まっていなければ、見た目から2語で案を出す
-- ロゴや社名を入れるか。入れるなら画像ファイルを受け取り、`assets/` に置く
-- 他社のテンプレートや有料の素材をそのまま写さない。依頼者が使ってよいお手本かどうかが分からなければ確かめる
+## 0. Check what you received
 
-お手本の元ファイルは `sources/template-src/` に置き、テンプレートのフォルダには入れない。
+- References: PNG or JPG images work best. 4–10 slides with different layouts. A mix of cover, body, diagram, chart, and summary pages gives the drafts more range
+- A PDF: convert with `pdftoppm -png -r 100 reference.pdf sources/template-src/page`. PowerPoint or Keynote: convert to PDF with `soffice --headless --convert-to pdf` first. If neither command exists, ask the user to export PNGs
+- Template name: lowercase letters and hyphens (`acme-blue`, etc.). If none is given, suggest a two-word name based on the look
+- Whether to include a logo or company name. If so, get the image file and put it in `assets/`
+- Do not copy third-party or paid templates as-is. If it is unclear whether the user may use the references, ask
 
-## 1. 見た目を読み取る
+Keep the original reference files in `sources/template-src/`, not in the template folder.
 
-お手本の画像をすべて開き、次を表にまとめる。値は画像から読み、推測で決めた値はそう書く。
+## 1. Read the look
 
-- 色：背景、文字、主色（帯や枠）、強調、補足、比べる側の灰。16進で。主な色は5〜6色までに絞る
-- 書体：見出しと本文の種類（明朝、ゴシック、手書き風など）と太さ。Google Fonts で近いものを選ぶ（日本語なら Noto Serif JP、Noto Sans JP、Zen Kaku Gothic New、M PLUS 1p など）
-- 余白：左右と上下の余白、見出しの位置と大きさ（1920×1080 に置き直した px で）
-- 部品：帯、カード、札、枠線の太さと角の丸み、矢印、アイコンの線の太さ、ページ番号、出典の位置
-- 構成：お手本1枚ごとの構成（中央に一言、左右の比較、図と帯、など）
+Open every reference image and put the following in a table. Read values from the images, and mark any value you guessed.
 
-## 2. ファイルを作る
+- Colors: background, text, main color (bands, frames), emphasis, secondary text, de-emphasis gray. As hex. Keep the main palette to 5–6 colors
+- Fonts: type and weight for headings and body (serif, sans, handwritten, etc.). Pick the closest Google Fonts (for Japanese: Noto Serif JP, Noto Sans JP, Zen Kaku Gothic New, M PLUS 1p, etc.)
+- Spacing: side and top/bottom margins, headline position and size, in px on a 1920×1080 canvas
+- Components: bands, cards, labels, border width and corner radius, arrows, icon stroke width, page number and source line positions
+- Layouts: the layout of each reference slide (one statement in the center, side-by-side comparison, diagram with band, etc.)
 
-1. `templates/navy-mincho/` を `templates/<名前>/` に写す
-2. `reference/` を空にして、お手本の画像を `slide1.png` から順に置く。16:9 でなければ、上下か左右を白で足して 16:9 にする（切り取らない）
-3. `base.html`：`:root` の色、書体の `<link>`、部品の CSS をお手本に合わせて直す。デッキの仕組み（ページ送り、印刷、`?shot=N`）の部分は触らない。使わない部品は消し、お手本にある部品は足す
-4. `base.html` の見本スライドを、お手本の構成ごとに1枚ずつ組み直す。文言はお手本の中身を写さず、テンプレートの使い方などの汎用の内容にする。仮の数字や仮の出典は載せない
-5. `style.txt`：画像生成に毎回渡す見た目の指定を英語で書く。背景、使う色の16進、書体の種類、部品の形、入れないもの（グラデーション、写真、ロゴなど）、最後に「All Japanese text must be rendered exactly as written and legibly.」
-6. `TEMPLATE.md`：navy-mincho と同じ見出し（値、部品、案の構成の候補、守ること）で書く。案の構成の候補は reference/ の画像と1対1にする
-7. `assets/` の矢印やアイコンを、お手本の色と形に合わせて差し替える
+## 2. Create the files
 
-## 3. 撮って見比べる
+1. Copy `templates/navy-mincho/` to `templates/<name>/`
+2. Empty `reference/` and put the reference images in it as `slide1.png`, `slide2.png`, … If an image is not 16:9, pad it with white to 16:9 (do not crop)
+3. `base.html`: adjust the `:root` colors, the font `<link>`, and the component CSS to the references. Do not touch the deck mechanics (paging, print, `?shot=N`). Remove unused components and add the ones the references use
+4. Rebuild the sample slides in `base.html`, one per reference layout. Do not copy the references' text. Use generic content, such as how to use the template. No placeholder numbers or made-up sources
+5. `style.txt`: the style description passed to every image generation, in English. Background, hex colors, font types, component shapes, what to avoid (gradients, photos, logos, etc.), and finally "All Japanese text must be rendered exactly as written and legibly." (adapt to the deck language)
+6. `TEMPLATE.md`: same sections as navy-mincho (values, components, candidate layouts, rules). Map candidate layouts one-to-one to the reference images
+7. Replace the arrows and icons in `assets/` to match the references' colors and shapes
+
+## 3. Shoot and compare
 
 ```bash
-node .claude/skills/make-slide/scripts/shot.cjs templates/<名前>/base.html --out templates/<名前>/shots
-node .claude/skills/make-template/scripts/compare.cjs templates/<名前>/reference/slide*.png --with templates/<名前>/shots/slide*.png --out templates/<名前>/shots/compare.png
+node .claude/skills/make-slide/scripts/shot.cjs templates/<name>/base.html --out templates/<name>/shots
+node .claude/skills/make-template/scripts/compare.cjs templates/<name>/reference/slide*.png --with templates/<name>/shots/slide*.png --out templates/<name>/shots/compare.png
 ```
 
-compare.png を開き、お手本（左）と組んだもの（右）を1行ずつ見比べる。
+Open compare.png and go row by row: reference on the left, rebuilt slide on the right.
 
-- 色、書体、太さ、余白、部品の形がそろっているか
-- 文字が箱からはみ出していないか、重なっていないか
-- ずれていたら base.html を直して撮り直す。2〜3回で収まらなければ、残ったずれを報告に書く
+- Do colors, fonts, weights, spacing, and component shapes match?
+- Does any text overflow its box or overlap?
+- Fix base.html and shoot again. If it does not converge in 2–3 rounds, list the remaining differences in the report
 
-見比べが終わったら、撮った画像のうちお手本の構成をよく表すものを reference/ に足してよい（お手本と同じ構成の撮影画像を足すと、画像生成の案が base.html の部品に寄る）。`shots/` は消す。
+When done, you may add screenshots that represent the reference layouts well to reference/ (screenshots with the same layouts pull the generated drafts toward the base.html components). Delete `shots/` after you have reported compare.png.
 
-## 4. 画像生成で1回試す
+## 4. Try one image generation
 
-`OPENAI_API_KEY` があれば、make-slide の手順 3. で、作ったテンプレートの style.txt と reference/ を使って案を1つ作り、お手本の見た目に寄っているかを確かめる。寄らなければ style.txt の書き方を直す。キーがなければ、この手順を飛ばしたことを報告に書く。
+If `OPENAI_API_KEY` is set, run step 3 of make-slide once with the new template's style.txt and reference/, and check that the draft follows the references' look. If it does not, revise style.txt. If there is no key, say in the report that this step was skipped.
 
-## 5. 登録する
+## 5. Register
 
-- `templates/README.md` の「一覧」の表に1行足す（名前と、見た目を1文で）
-- リポジトリ直下の `README.md` の「テンプレート」の表に、TEMPLATE.md へのリンクつきで1行足す
-- 既定にしてほしいと頼まれたときだけ、`CLAUDE.md` の「既定のテンプレート」の1行を書き換える
-- 新しい書体のホストがあれば（Google Fonts 以外）、README の「ネットワークを許可する」の表に足す
+- Add a row to the list table in `templates/README.md` (name and a one-sentence description of the look)
+- Add a row to the Templates table in the root `README.md` and `README.ja.md`, linking to TEMPLATE.md
+- Only if asked to make it the default, replace the "Default template" line in `CLAUDE.md`
+- If the template needs a font host other than Google Fonts, add it to the network access table in both READMEs
 
-## 6. 報告する
+## 6. Report
 
-- 作ったテンプレートの名前と、見比べの画像（compare.png を撮った時点のもの）
-- お手本から読み取れず、推測で決めた値
-- 確かめたこと（撮影、見比べ、画像生成の試し）と、確かめていないこと
+- The template name and the comparison image (compare.png)
+- Values you could not read from the references and guessed
+- What you checked (screenshots, comparison, test generation) and what you did not
