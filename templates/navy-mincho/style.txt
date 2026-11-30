@@ -1,0 +1,5 @@
+Match the visual style of the reference slides exactly: Japanese presentation slide, 16:9, flat graphic design,
+pure white background with deep navy (#0F2749) areas, black Japanese Mincho (serif) typography,
+key words emphasized in bold red (#DC1218), thin black outline boxes and thick black arrows,
+navy rounded pill labels with white bold text, white diagonal arrow icon on navy areas,
+small "page N" label. No gradients, no photos, no logos. All Japanese text must be rendered exactly and legibly.
