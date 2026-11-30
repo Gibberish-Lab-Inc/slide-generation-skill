@@ -15,13 +15,15 @@ templates/<テンプレート名>/
 
 ## テンプレートを足す
 
-1. `templates/navy-mincho/` をまるごと写して、フォルダ名を変える
-2. `reference/` に、お手本にしたいスライドの画像を入れる。Canva や PowerPoint で作ったものを PNG に書き出せばよい。構成の違うものを4〜10枚置くと、案の幅が出る
-3. `style.txt` に、そのスライドの見た目を英語で書く（背景、色のコード、書体、枠や矢印の形、入れたくないもの）
-4. `TEMPLATE.md` に、色と書体の値、使う部品、案の構成の候補を書く
-5. `base.html` の `:root` の色と部品の CSS を、お手本に合わせて直す
+スキル `make-template`（`.claude/skills/make-template/SKILL.md`）に頼む。お手本のスライドの画像（または PDF、PowerPoint）を渡して、次のように書けばよい。
 
-2〜5は Claude に「reference/ の画像に合わせて、このテンプレートの style.txt と TEMPLATE.md と base.html を作って」と頼めば作れる。
+```
+この画像に合わせて、テンプレート acme-blue を作って登録して。
+```
+
+スキルは見た目を読み取って `templates/<名前>/` に上の5つを作り、HTML で組んだ見本をお手本と並べて見比べ、ずれを直してから、下の一覧と README に登録する。
+
+手で作るときは、`templates/navy-mincho/` をまるごと写し、`reference/`、`style.txt`、`TEMPLATE.md`、`base.html` の順に直す。
 
 ## 使うテンプレートの指定
 

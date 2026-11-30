@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-スライドを1枚ずつ作るためのリポジトリ。作り方はスキル `make-slide`（`.claude/skills/make-slide/SKILL.md`）に従う。
+スライドを1枚ずつ作るためのリポジトリ。スライドの作り方はスキル `make-slide`（`.claude/skills/make-slide/SKILL.md`）、テンプレートの作り方と登録はスキル `make-template`（`.claude/skills/make-template/SKILL.md`）に従う。
 
 ## 既定のテンプレート
 

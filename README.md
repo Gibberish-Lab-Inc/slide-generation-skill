@@ -83,6 +83,9 @@ PDFにして。
   SKILL.md                  スキル本体（作り方の手順）
   scripts/generate_drafts.py  画像生成で案を作る（Python の標準ライブラリだけで動く）
   scripts/shot.cjs          HTML のスライドを PNG に撮り、PDF に書き出す（playwright を使う）
+.claude/skills/make-template/
+  SKILL.md                  お手本からテンプレートを作り、一覧に登録する手順
+  scripts/compare.cjs       お手本と組んだものを左右に並べた画像を作る
 templates/                  テンプレート。1つのフォルダが1つの見た目（templates/README.md）
 decks/                      自分のデッキ。1つのフォルダが1つのデッキ
 sources/                    話す内容の元になる資料
@@ -91,7 +94,7 @@ CLAUDE.md                   既定のテンプレートなど、このリポジ�
 
 ## テンプレート
 
-`templates/<名前>/` に、お手本のスライド画像（`reference/`）、見た目の指定（`style.txt`）、HTML の土台（`base.html`）を置きます。お手本の画像を差し替えれば、自分の会社やイベントの見た目で作れます。足し方は [templates/README.md](templates/README.md) にあります。
+`templates/<名前>/` に、お手本のスライド画像（`reference/`）、見た目の指定（`style.txt`）、HTML の土台（`base.html`）を置きます。お手本の画像を差し替えれば、自分の会社やイベントの見た目で作れます。自分のテンプレートは、お手本の画像を渡して「この画像に合わせてテンプレートを作って」と頼めば、スキル `make-template` が作って一覧に登録します。詳しくは [templates/README.md](templates/README.md) にあります。
 
 | 名前 | 見た目 |
 | --- | --- |
