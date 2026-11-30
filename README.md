@@ -95,7 +95,7 @@ CLAUDE.md                   既定のテンプレートなど、このリポジ�
 
 | 名前 | 見た目 |
 | --- | --- |
-| [navy-mincho](templates/navy-mincho/TEMPLATE.md) | 白地に紺の帯、明朝体、強調は赤。研修や登壇の資料向け |
+| [navy-mincho](templates/navy-mincho/TEMPLATE.md) | 白地に紺の帯と角丸カード、明朝体、強調は赤。図とアイコンで説明する研修や登壇の資料向け |
 
 ## 手元の Claude Code で使う
 

@@ -6,7 +6,7 @@
 <title>スライド</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;500;700;900&display=swap" rel="stylesheet">
 <!-- テンプレート navy-mincho の土台。新しいデッキはこのファイルを decks/<デッキ名>/index.html に写して使う。
      1枚は <section class="slide"><div class="canvas">…</div></section>。canvas は 1920×1080 の固定寸法で組む。
      section を足すだけで、ページ送り・枚数・印刷（PDF）は自動で追従する。
@@ -20,6 +20,7 @@
     --ink: #000;       /* 本文 */
     --sub: #3d464b;    /* 出典、補足 */
     --line: #000;      /* 図の枠線 */
+    --mute: #b9bec4;   /* 比べる側の棒、伏せ字の線 */
     --pad: 110px;      /* 左右の余白の基準 */
   }
 
@@ -55,81 +56,319 @@
   body.shot .nav { display: none; }
 
   /* ===== 部品（テンプレート navy-mincho） ===== */
+  /* 枠と文字 */
   .page-no { position: absolute; top: 56px; right: 100px; font-size: 28px; color: var(--ink); }
   .bar { position: absolute; top: 64px; left: 110px; width: 88px; height: 24px; background: var(--ink); }
   .h1 { font-size: 88px; line-height: 1.25; font-weight: 900; text-align: center; }
-  .h1 b, .big b, .lead b, .box b { color: var(--red); font-weight: 900; }
+  .title { position: absolute; left: var(--pad); right: var(--pad); top: 96px; }
+  b, .em { color: var(--red); font-weight: 900; }
   .lead { font-size: 52px; line-height: 1.4; font-weight: 300; }
   .big { font-size: 128px; line-height: 1.2; font-weight: 900; text-align: center; }
+  .src { position: absolute; left: var(--pad); bottom: 40px; font-size: 22px; color: var(--sub); }
+  .corner { position: absolute; right: 100px; bottom: 64px; width: 64px; height: 64px; filter: invert(1); }
+
+  /* 札 */
   .pill { display: inline-flex; align-items: center; gap: 28px; height: 84px; padding: 0 34px 0 42px; border-radius: 28.77px; background: var(--navy); color: #fff; font-size: 46px; font-weight: 900; }
   .pill img { width: 34px; height: 34px; transform: scaleY(-1); }
-  .box { border: 4px solid var(--line); background: #fff; padding: 48px 44px; font-size: 50px; line-height: 1.45; }
-  .box h3 { font-size: 68px; font-weight: 900; margin-bottom: 10px; }
+  .tag { display: inline-flex; align-items: center; height: 56px; padding: 0 30px; border-radius: 28px; background: var(--navy); color: #fff; font-size: 32px; font-weight: 900; white-space: nowrap; }
+  .tag.red { background: var(--red); }
+  .tag.sm { height: 44px; padding: 0 22px; font-size: 26px; }
+
+  /* カード：紺の角丸の枠。上辺に札（.tab）をのせる */
+  .card { position: relative; border: 4px solid var(--navy); border-radius: 24px; background: #fff; padding: 56px 44px 36px; }
+  .card > .tag:first-child { position: absolute; top: -30px; left: 36px; }
+  .card.center > .tag:first-child { left: 50%; transform: translateX(-50%); }
+  .card.red { border-color: var(--red); }
+  .card h3 { font-size: 50px; line-height: 1.3; font-weight: 900; }
+  .card p { font-size: 34px; line-height: 1.5; }
+  .node { display: flex; align-items: center; gap: 18px; border: 3px solid var(--navy); border-radius: 14px; background: #fff; padding: 18px 24px; font-size: 32px; font-weight: 700; line-height: 1.3; }
+  .node .sub { display: block; font-size: 22px; font-weight: 300; color: var(--sub); }
+  .ghost { border-style: dashed; border-color: var(--mute); color: var(--sub); }
+
+  /* アイコン：<svg class="ico"><use href="#i-doc"/></svg>。丸で囲むときは .ring */
+  .ico { width: 48px; height: 48px; flex: none; fill: none; stroke: var(--navy); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ring { width: 84px; height: 84px; flex: none; border: 3px solid var(--navy); border-radius: 50%; display: grid; place-items: center; }
+  .ring .ico { width: 46px; height: 46px; }
+  .ring.fill { background: var(--navy); }
+  .ring.fill .ico { stroke: #fff; }
+
+  /* 線と矢印（図の中は SVG で引く。stroke は紺、強調だけ赤） */
+  .wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .wire path, .wire line { fill: none; stroke: var(--navy); stroke-width: 3.5; }
+  .wire .red { stroke: var(--red); }
+  .wire .dash { stroke-dasharray: 10 8; }
   .arrow-r { width: 0; height: 0; border-top: 34px solid transparent; border-bottom: 34px solid transparent; border-left: 48px solid var(--ink); flex: none; }
+  .arrow-big { width: 0; height: 0; border-top: 90px solid transparent; border-bottom: 90px solid transparent; border-left: 110px solid var(--red); flex: none; }
+
+  /* 面 */
   .band { position: absolute; left: 0; right: 0; bottom: 0; height: 230px; background: var(--navy); color: #fff; display: flex; align-items: center; gap: 60px; padding: 0 var(--pad) 0 60px; font-size: 60px; font-weight: 900; }
+  .band.thin { height: 170px; font-size: 52px; }
   .band b { color: #fff; }
   .band img, .side img.go, .go { width: 120px; height: 120px; flex: none; }
+  .band.thin img { width: 92px; height: 92px; }
+  .head { position: absolute; left: 0; right: 0; top: 0; height: 300px; background: var(--navy); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .head .h1 { color: #fff; font-size: 80px; }
+  .head .page-no { color: #fff; }
   .side { position: absolute; left: 0; top: 0; bottom: 0; width: 560px; background: var(--navy); color: #fff; padding: 64px 60px; display: flex; flex-direction: column; }
   .side .page { font-size: 28px; }
   .side .rule { width: 88px; height: 24px; background: #fff; margin: 26px 0 70px; }
   .side h2 { font-size: 104px; line-height: 1.3; font-weight: 900; }
   .side .go { margin-top: auto; }
-  .src { position: absolute; left: var(--pad); bottom: 36px; font-size: 20px; color: var(--sub); }
+
+  /* 縦に並べる小さなカード（条件1〜3 など）。外側に .conds を付ける */
+  .conds .card { padding: 40px 36px 22px; }
+  .conds h3 { font-size: 42px; }
+  .conds p { display: flex; align-items: center; gap: 20px; margin-top: 6px; font-size: 28px; }
+  .conds .ring { width: 56px; height: 56px; }
+  .conds .ring .ico { width: 32px; height: 32px; }
+
+  /* 横棒グラフ。1行が「項目名・棒・値」。強調する行に .hi */
+  .hbars { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 36px; row-gap: 44px; }
+  .hbars .k { font-size: 40px; font-weight: 700; text-align: right; line-height: 1.3; }
+  .hbars .k small { display: block; font-size: 24px; font-weight: 300; color: var(--sub); }
+  .hbars .track { height: 64px; background: #eef0f3; }
+  .hbars .b { height: 100%; background: var(--mute); }
+  .hbars .v { font-size: 48px; font-weight: 900; white-space: nowrap; }
+  .hbars .v small { font-size: 28px; font-weight: 300; color: var(--sub); margin-left: 6px; }
+  .hbars .hi .b { background: var(--red); }
+  .hbars .v.hi { color: var(--red); }
+
+  /* 小さなスライドの見本（図の中に置く）。中身は .mini-* で描く */
+  .thumb { position: relative; width: 320px; aspect-ratio: 16 / 9; background: #fff; border: 3px solid var(--navy); overflow: hidden; }
+  .thumb .mini-h { position: absolute; left: 10%; right: 10%; top: 12%; height: 9%; background: var(--ink); }
+  .thumb .mini-l { position: absolute; left: 10%; height: 5%; background: var(--mute); }
+  .thumb .mini-band { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: var(--navy); }
+  .thumb .mini-side { position: absolute; left: 0; top: 0; bottom: 0; width: 30%; background: var(--navy); }
+  .thumb .mini-box { position: absolute; border: 2px solid var(--navy); border-radius: 4px; }
+  /* 画像生成の案の見本（画像らしい見た目のサムネイル）。中身は SVG で描く */
+  .draft { position: relative; flex: 1; border: 3px solid var(--navy); border-radius: 14px; background: #fff; padding: 22px 6px 4px; }
+  .draft > .tag { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); }
+  .draft svg { display: block; width: 100%; }
+
+  /* 手順のカードを縦に並べる。外側に .steps を付ける */
+  .steps .card { display: flex; align-items: center; gap: 32px; padding: 40px 40px 26px; }
+  .steps h3 { font-size: 46px; }
+  .steps p { font-size: 30px; }
+  .steps .ring { width: 76px; height: 76px; }
 </style>
 </head>
 <body>
 <div class="deck">
+<!-- アイコンと矢じり。<svg class="ico"><use href="#i-doc"/></svg> で使う。線だけの 24×24 で、色は CSS の stroke で決まる -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0F2749"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#DC1218"/></marker>
+  </defs>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M10.5 11l-2 2 2 2M13.5 11l2 2-2 2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14c2.6.2 4.5 2.3 4.5 5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-6.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8.5 16v-4M12.5 16V8M16.5 16v-6"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.8 10.6c.6.6.8 1.4.8 2.4h6c0-1 .2-1.8.8-2.4A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10v10.5H3z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5c3-1.5 5.5-1.5 8 0v15c-2.5-1.5-5-1.5-8 0z"/><path d="M12 5c2.5-1.5 5-1.5 8 0v15c-3-1.5-5.5-1.5-8 0"/></symbol>
+</svg>
 <div class="stage">
 
   <!-- 1. 表紙：中央に題、下に紺の帯 -->
   <section class="slide"><div class="canvas">
-    <div style="position:absolute;left:0;right:0;top:250px;display:flex;flex-direction:column;align-items:center;gap:40px;">
+    <div style="position:absolute;left:0;right:0;top:150px;display:flex;flex-direction:column;align-items:center;gap:40px;">
       <div class="pill">サンプル<img src="assets/arrow.svg" alt=""></div>
-      <h1 class="big">AIで、<b>スライド</b>を作る</h1>
-      <p class="lead">案を3つ出して、選んで、HTMLで組み直す</p>
+      <h1 class="big" style="font-size:116px;">画像生成とHTMLで、<br><b>スライド</b>を1枚ずつ作る</h1>
+      <p class="lead">案を3つ出して選び、HTMLで組み直す</p>
     </div>
-    <div class="band"><img src="assets/arrow.svg" alt="">テンプレート navy-mincho</div>
+    <div class="band"><img src="assets/arrow.svg" alt="">テンプレート navy-mincho<span style="margin-left:auto;font-size:34px;font-weight:300;">2026.12 社内勉強会</span></div>
   </div></section>
 
-  <!-- 2. 左に紺の帯、右に本文 -->
+  <!-- 2. 左に分岐の図、右に決まりのカード3枚 -->
+  <section class="slide"><div class="canvas">
+    <span class="bar"></span><span class="page-no">page 2</span>
+    <h2 class="h1 title">伝わるスライドは<b>3つの決まり</b>で作る</h2>
+    <div class="card" style="position:absolute;left:110px;top:300px;width:860px;height:640px;"></div>
+    <div class="node" style="position:absolute;left:160px;top:520px;width:250px;height:200px;flex-direction:column;justify-content:center;text-align:center;gap:10px;">
+      <span class="tag sm" style="position:absolute;top:-24px;">1枚</span>
+      <svg class="ico" style="width:64px;height:64px;"><use href="#i-bulb"/></svg>言いたいこと
+    </div>
+    <p style="position:absolute;left:150px;top:770px;width:270px;text-align:center;font-size:28px;font-weight:700;color:var(--red);border-top:3px dashed var(--red);padding-top:18px;line-height:1.4;">先に1つに<br>決めておく</p>
+    <svg class="wire" viewBox="0 0 1920 1080">
+      <path d="M410 620 C 470 620, 470 430, 540 430" marker-end="url(#ah)"/>
+      <path d="M410 620 L 540 620" marker-end="url(#ah)"/>
+      <path d="M410 620 C 470 620, 470 810, 540 810" marker-end="url(#ah)"/>
+    </svg>
+    <div class="node" style="position:absolute;left:550px;top:370px;width:380px;height:120px;"><span class="tag sm" style="position:absolute;top:-24px;left:20px;">見出し</span><svg class="ico"><use href="#i-doc"/></svg>結論を1文で書く</div>
+    <div class="node" style="position:absolute;left:550px;top:560px;width:380px;height:120px;"><span class="tag sm" style="position:absolute;top:-24px;left:20px;">図</span><svg class="ico"><use href="#i-layers"/></svg>関係を線で示す</div>
+    <div class="node" style="position:absolute;left:550px;top:750px;width:380px;height:120px;"><span class="tag sm" style="position:absolute;top:-24px;left:20px;">強調</span><svg class="ico"><use href="#i-target"/></svg>赤は要点だけ</div>
+
+    <div class="conds" style="position:absolute;left:1030px;right:var(--pad);top:300px;height:640px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div class="card"><span class="tag">決まり1</span><h3>見出しに<b>結論</b>を書く</h3><p><span class="ring"><svg class="ico"><use href="#i-doc"/></svg></span>言いたいことを1文、2行までで書く</p></div>
+      <div class="card"><span class="tag">決まり2</span><h3><b>図</b>で裏付ける</h3><p><span class="ring"><svg class="ico"><use href="#i-layers"/></svg></span>箇条書きを、箱と矢印に置き換える</p></div>
+      <div class="card"><span class="tag">決まり3</span><h3>飾りを<b>削る</b></h3><p><span class="ring"><svg class="ico"><use href="#i-check"/></svg></span>赤の強調は1枚に2〜3か所まで</p></div>
+    </div>
+    <p class="src">参考：M. Alley, assertion-evidence の手引き / R. E. Mayer, Research-Based Principles for Designing Multimedia Instruction</p>
+    <img class="corner" src="assets/arrow.svg" alt="">
+  </div></section>
+
+  <!-- 3. 左右の比較：赤の札が悪い例、紺の札がよい例 -->
+  <section class="slide"><div class="canvas">
+    <span class="bar"></span><span class="page-no">page 3</span>
+    <h2 class="h1 title">見出しには<b>結論</b>を書く</h2>
+    <div class="card red center" style="position:absolute;left:150px;top:320px;width:740px;height:470px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;">
+      <span class="tag red">題だけの見出し</span>
+      <p style="font-size:52px;font-weight:900;">売上の推移</p>
+      <div style="display:flex;align-items:flex-end;gap:18px;height:120px;"><i style="width:44px;height:90%;background:var(--mute);"></i><i style="width:44px;height:55%;background:var(--mute);"></i><i style="width:44px;height:40%;background:var(--mute);"></i><i style="width:44px;height:62%;background:var(--mute);"></i><i style="width:44px;height:88%;background:var(--mute);"></i></div>
+      <p style="font-size:28px;color:var(--sub);">図を読むまで、何が言いたいか分からない</p>
+    </div>
+    <span class="arrow-r" style="position:absolute;left:926px;top:521px;border-left-color:var(--navy);"></span>
+    <div class="card center" style="position:absolute;left:1030px;top:320px;width:740px;height:470px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;">
+      <span class="tag">結論の見出し</span>
+      <p style="font-size:52px;font-weight:900;">売上は3か月で<b>元に戻った</b></p>
+      <div style="display:flex;align-items:flex-end;gap:18px;height:120px;"><i style="width:44px;height:90%;background:var(--mute);"></i><i style="width:44px;height:55%;background:var(--mute);"></i><i style="width:44px;height:40%;background:var(--red);"></i><i style="width:44px;height:62%;background:var(--red);"></i><i style="width:44px;height:88%;background:var(--red);"></i></div>
+      <p style="font-size:28px;color:var(--sub);">見出しを読めば、要点が分かる</p>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:850px;display:flex;justify-content:center;gap:40px;">
+      <span class="tag" style="height:80px;font-size:40px;padding:0 48px;border-radius:40px;">1文で</span>
+      <span class="tag" style="height:80px;font-size:40px;padding:0 48px;border-radius:40px;">2行まで</span>
+      <span class="tag" style="height:80px;font-size:40px;padding:0 48px;border-radius:40px;">言い切る</span>
+    </div>
+    <p class="src">参考：バーバラ・ミント『考える技術・書く技術』</p>
+    <img class="corner" src="assets/arrow.svg" alt="">
+  </div></section>
+
+  <!-- 4. 横棒グラフを中央に大きく -->
+  <section class="slide"><div class="canvas">
+    <span class="bar"></span><span class="page-no">page 4</span>
+    <h2 class="h1 title">飾りを削り、要点に<b>目印</b>を付けると<br>理解が深まる</h2>
+    <p style="position:absolute;left:260px;top:385px;font-size:30px;font-weight:700;color:var(--sub);">効果があった実験の数 / 行った実験の数</p>
+    <div class="hbars" style="position:absolute;left:260px;right:260px;top:460px;">
+      <span class="k">飾りを削る<small>本筋と関係のない話や絵を入れない</small></span>
+      <span class="track hi"><span class="b" style="display:block;width:94.7%;"></span></span>
+      <span class="v hi">18<small>/ 19件</small></span>
+      <span class="k">目印を付ける<small>見出し、強調、矢印で要点を示す</small></span>
+      <span class="track hi"><span class="b" style="display:block;width:92.9%;"></span></span>
+      <span class="v hi">26<small>/ 28件</small></span>
+      <span class="k">読み上げる文を重ねない<small>話す言葉と同じ文を画面に出さない</small></span>
+      <span class="track"><span class="b" style="display:block;width:66.7%;"></span></span>
+      <span class="v">8<small>/ 12件</small></span>
+    </div>
+    <p class="src">出典：R. E. Mayer, Research-Based Principles for Designing Multimedia Instruction（In Their Own Words, 2023）</p>
+    <img class="corner" src="assets/arrow.svg" alt="">
+  </div></section>
+
+  <!-- 5. 左右のカードで役割分担。左から右へ「選ぶ」でつなぐ -->
+  <section class="slide"><div class="canvas">
+    <span class="bar"></span><span class="page-no">page 5</span>
+    <h2 class="h1 title">画像生成で<b>案</b>を出し、HTMLで<b>仕上げる</b></h2>
+    <div class="card center" style="position:absolute;left:110px;top:300px;width:780px;height:640px;display:flex;flex-direction:column;gap:34px;padding:70px 40px 40px;">
+      <span class="tag">画像生成</span>
+      <div style="display:flex;justify-content:space-between;gap:18px;margin-top:6px;">
+        <div class="draft"><span class="tag sm">案A</span><svg viewBox="0 0 236 176"><rect x="22" y="20" width="150" height="13" fill="#0F2749"/><g transform="translate(0 22)"><rect x="22" y="38" width="80" height="80" fill="#eef0f3" stroke="#b9bec4" stroke-width="2"/><circle cx="80" cy="60" r="8" fill="#0F2749"/><path d="M28 112 L54 74 L70 96 L80 84 L98 112 Z" fill="#7d8794"/><path d="M28 112 L54 74 L66 92" fill="none" stroke="#0F2749" stroke-width="2"/><g fill="#b9bec4"><rect x="118" y="44" width="96" height="9"/><rect x="118" y="64" width="96" height="9"/><rect x="118" y="84" width="96" height="9"/><rect x="118" y="104" width="62" height="9"/></g></g></svg></div>
+        <div class="draft"><span class="tag sm">案B</span><svg viewBox="0 0 236 176"><rect x="22" y="20" width="150" height="13" fill="#0F2749"/><g transform="translate(0 22)"><rect x="22" y="38" width="80" height="80" fill="#eef0f3" stroke="#b9bec4" stroke-width="2"/><g fill="#0F2749"><rect x="36" y="86" width="12" height="22"/><rect x="56" y="70" width="12" height="38"/><rect x="76" y="52" width="12" height="56"/></g><path d="M30 110 H96" stroke="#7d8794" stroke-width="2"/><g fill="#b9bec4"><rect x="118" y="44" width="96" height="9"/><rect x="118" y="64" width="96" height="9"/><rect x="118" y="84" width="96" height="9"/><rect x="118" y="104" width="62" height="9"/></g></g></svg></div>
+        <div class="draft"><span class="tag sm">案C</span><svg viewBox="0 0 236 176"><rect x="22" y="20" width="150" height="13" fill="#0F2749"/><g transform="translate(0 22)"><rect x="22" y="38" width="80" height="80" fill="#eef0f3" stroke="#b9bec4" stroke-width="2"/><circle cx="60" cy="80" r="26" fill="#7d8794"/><path d="M60 80 L60 54 A26 26 0 0 1 84 70 Z" fill="#0F2749"/><path d="M64 76 L64 50 A26 26 0 0 1 88 66 Z" fill="#fff" stroke="#0F2749" stroke-width="2.5"/><circle cx="60" cy="80" r="26" fill="none" stroke="#0F2749" stroke-width="2.5"/><g fill="#b9bec4"><rect x="118" y="44" width="96" height="9"/><rect x="118" y="64" width="96" height="9"/><rect x="118" y="84" width="96" height="9"/><rect x="118" y="104" width="62" height="9"/></g></g></svg></div>
+      </div>
+      <p style="text-align:center;font-size:28px;color:var(--sub);margin-top:-6px;">案は画像（PNG）で3枚届く</p>
+      <div style="display:flex;flex-direction:column;gap:20px;margin-top:auto;">
+        <div class="node" style="font-weight:300;"><svg class="ico"><use href="#i-check"/></svg><span class="tag sm">得意</span><span>構成の違う案を一度に3つ出せる</span></div>
+        <div class="node ghost" style="font-weight:300;"><svg class="ico" style="stroke:var(--sub);"><use href="#i-cross"/></svg><span class="tag sm" style="background:var(--sub);">苦手</span><span>日本語がくずれ、ページごとに色や書体がずれる</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:890px;width:160px;top:560px;display:flex;flex-direction:column;align-items:center;gap:14px;">
+      <span class="tag" style="font-size:30px;">選ぶ</span><span class="arrow-r" style="border-left-color:var(--navy);"></span>
+    </div>
+    <div class="card center" style="position:absolute;left:1050px;top:300px;width:760px;height:640px;display:flex;flex-direction:column;gap:34px;padding:70px 40px 40px;">
+      <span class="tag">HTML</span>
+      <div style="display:flex;justify-content:center;">
+        <div class="thumb" style="width:400px;"><i class="mini-h"></i><i class="mini-l" style="top:35%;width:60%;"></i><i class="mini-l" style="top:48%;width:70%;"></i><i class="mini-band"></i></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;margin-top:auto;">
+        <div class="node" style="font-weight:300;"><svg class="ico"><use href="#i-check"/></svg><span class="tag sm">得意</span><span>文字を直せて、全ページの見た目がそろう</span></div>
+        <div class="node ghost" style="font-weight:300;"><svg class="ico" style="stroke:var(--sub);"><use href="#i-cross"/></svg><span class="tag sm" style="background:var(--sub);">苦手</span><span>構成の案は自分では出せない</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 6. 上に紺の見出し帯、下に前と後の流れ -->
+  <section class="slide"><div class="canvas">
+    <div class="head"><span class="page-no" style="left:100px;right:auto;">page 6</span><h2 class="h1">手直しを繰り返す代わりに、<br><b>3つの案から選ぶ</b></h2></div>
+    <div style="position:absolute;left:200px;top:370px;width:540px;display:flex;flex-direction:column;align-items:center;gap:6px;">
+      <span class="tag" style="margin-bottom:20px;background:var(--sub);">これまで</span>
+      <div class="node ghost" style="width:100%;justify-content:center;">人が指示する</div><svg class="ico" style="height:40px;stroke:var(--sub);"><path d="M12 2v18M6 14l6 6 6-6" style="stroke-width:3;"/></svg>
+      <div class="node ghost" style="width:100%;justify-content:center;">AIが1案を出す</div><svg class="ico" style="height:40px;stroke:var(--sub);"><path d="M12 2v18M6 14l6 6 6-6" style="stroke-width:3;"/></svg>
+      <div class="node ghost" style="width:100%;justify-content:center;">人が何度も手で直す</div><svg class="ico" style="height:40px;stroke:var(--sub);"><path d="M12 2v18M6 14l6 6 6-6" style="stroke-width:3;"/></svg>
+      <div class="node ghost" style="width:100%;justify-content:center;">完成</div>
+    </div>
+    <div style="position:absolute;left:830px;top:540px;display:flex;flex-direction:column;align-items:center;gap:18px;">
+      <span class="arrow-big"></span>
+      <p style="font-size:34px;font-weight:900;color:var(--red);text-align:center;line-height:1.4;">案から<br>選ぶ</p>
+    </div>
+    <div style="position:absolute;left:1180px;top:370px;width:540px;display:flex;flex-direction:column;align-items:center;gap:6px;">
+      <span class="tag" style="margin-bottom:20px;">この方式</span>
+      <div class="node" style="width:100%;justify-content:center;">人が指示する</div><svg class="ico" style="height:40px;"><path d="M12 2v18M6 14l6 6 6-6" style="stroke-width:3;"/></svg>
+      <div class="node" style="width:100%;justify-content:center;"><span>AIが<b>構成の違う3案</b>を出す</span></div><svg class="ico" style="height:40px;"><path d="M12 2v18M6 14l6 6 6-6" style="stroke-width:3;"/></svg>
+      <div class="node" style="width:100%;justify-content:center;"><span>人が<b>1つ選ぶ</b></span></div><svg class="ico" style="height:40px;"><path d="M12 2v18M6 14l6 6 6-6" style="stroke-width:3;"/></svg>
+      <div class="node" style="width:100%;justify-content:center;background:var(--navy);color:#fff;">HTMLで組んで仕上げる</div>
+    </div>
+    <img class="corner" src="assets/arrow.svg" alt="">
+  </div></section>
+
+  <!-- 7. 左に紺の帯、右に手順のカード4枚 -->
   <section class="slide"><div class="canvas">
     <div class="side">
-      <span class="page">page 2</span><span class="rule"></span>
+      <span class="page">page 7</span><span class="rule"></span>
       <h2>1枚の<br>作り方</h2>
       <img class="go" src="assets/arrow.svg" alt="">
     </div>
-    <div style="position:absolute;left:700px;right:var(--pad);top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:30px;">
-      <div class="pill">ステップ1<img src="assets/arrow.svg" alt=""></div>
-      <p class="lead" style="font-size:64px;">話したいことを<b>短く</b>打ち込む</p>
-      <div class="pill" style="margin-top:20px;">ステップ2<img src="assets/arrow.svg" alt=""></div>
-      <p class="lead" style="font-size:64px;">画像生成で<b>案を3つ</b>出す</p>
-      <div class="pill" style="margin-top:20px;">ステップ3<img src="assets/arrow.svg" alt=""></div>
-      <p class="lead" style="font-size:64px;">選んだ案を<b>HTML</b>で組む</p>
+    <div class="steps" style="position:absolute;left:680px;right:var(--pad);top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:50px;">
+      <div class="card"><span class="tag">ステップ1</span><span class="ring"><svg class="ico"><use href="#i-doc"/></svg></span><div><h3>見出しを<b>先に</b>並べる</h3><p>見出しだけを読んで、話の筋が通るか確かめる</p></div></div>
+      <div class="card"><span class="tag">ステップ2</span><span class="ring"><svg class="ico"><use href="#i-image"/></svg></span><div><h3>画像生成で<b>案を3つ</b>出す</h3><p>色ではなく、構成から変えた3案を並べる</p></div></div>
+      <div class="card"><span class="tag">ステップ3</span><span class="ring"><svg class="ico"><use href="#i-check"/></svg></span><div><h3>1つ<b>選び</b>、足し引きを伝える</h3><p>「下の帯は要らない」などをここで伝える</p></div></div>
+      <div class="card"><span class="tag">ステップ4</span><span class="ring"><svg class="ico"><use href="#i-code"/></svg></span><div><h3><b>HTML</b>で組んで撮る</h3><p>崩れを確かめて、PDFに書き出す</p></div></div>
     </div>
   </div></section>
 
-  <!-- 3. 上に見出しと図、下に紺の帯 -->
+  <!-- 8. 左にフォルダから分かれる図、右に重ねた見本3枚 -->
   <section class="slide"><div class="canvas">
-    <span class="bar"></span><span class="page-no">page 3</span>
-    <h2 class="h1" style="position:absolute;left:0;right:0;top:90px;">画像は<b>見本</b>、仕上げは<b>HTML</b></h2>
-    <div style="position:absolute;left:var(--pad);right:var(--pad);top:300px;display:flex;align-items:center;gap:36px;">
-      <div class="box" style="flex:1;"><h3>案A〜C</h3>構成の違う<b>3案</b>を<br>画像生成で出す</div>
-      <span class="arrow-r"></span>
-      <div class="box" style="flex:1;"><h3>選ぶ</h3>伝わる見せ方を<br><b>1つ</b>選ぶ</div>
-      <span class="arrow-r"></span>
-      <div class="box" style="flex:1;"><h3>組み直す</h3>文字と色を<br><b>HTML</b>でそろえる</div>
+    <span class="bar"></span><span class="page-no">page 8</span>
+    <h2 class="h1 title">テンプレートを替えれば、<b>見た目ごと</b>替わる</h2>
+    <div class="card" style="position:absolute;left:110px;top:300px;width:830px;height:520px;"></div>
+    <div class="node" style="position:absolute;left:160px;top:460px;width:230px;height:200px;flex-direction:column;justify-content:center;gap:12px;">
+      <svg class="ico" style="width:72px;height:72px;"><use href="#i-folder"/></svg>templates/
     </div>
-    <div class="band"><img src="assets/arrow.svg" alt="">文字を直せて、どのページも同じ見た目になる</div>
+    <svg class="wire" viewBox="0 0 1920 1080">
+      <path d="M390 560 C 430 560, 430 395, 470 395" marker-end="url(#ah)"/>
+      <path d="M390 560 L 470 560" marker-end="url(#ah)"/>
+      <path d="M390 560 C 430 560, 430 725, 470 725" marker-end="url(#ah)"/>
+      <path d="M945 560 L 1040 560" marker-end="url(#ah)" style="stroke-width:6;"/>
+    </svg>
+    <div class="node" style="position:absolute;left:480px;top:345px;width:410px;height:100px;"><span class="ring" style="width:64px;height:64px;"><svg class="ico" style="width:36px;height:36px;"><use href="#i-image"/></svg></span>お手本の画像</div>
+    <div class="node" style="position:absolute;left:480px;top:510px;width:410px;height:100px;"><span class="ring" style="width:64px;height:64px;"><svg class="ico" style="width:36px;height:36px;"><use href="#i-pen"/></svg></span>見た目の指定</div>
+    <div class="node" style="position:absolute;left:480px;top:675px;width:410px;height:100px;"><span class="ring" style="width:64px;height:64px;"><svg class="ico" style="width:36px;height:36px;"><use href="#i-code"/></svg></span>HTMLの土台</div>
+
+    <div style="position:absolute;left:1040px;top:430px;transform:rotate(-5deg);transform-origin:bottom center;"><div class="thumb" style="width:270px;"><i class="mini-h"></i><i class="mini-l" style="top:35%;width:60%;"></i><i class="mini-l" style="top:48%;width:70%;"></i><i class="mini-band"></i></div></div>
+    <div style="position:absolute;left:1290px;top:405px;"><div class="thumb" style="width:270px;"><i class="mini-side"></i><i class="mini-l" style="left:40%;top:25%;width:45%;background:var(--ink);height:7%;"></i><i class="mini-l" style="left:40%;top:45%;width:50%;"></i><i class="mini-l" style="left:40%;top:58%;width:40%;background:var(--red);"></i></div></div>
+    <div style="position:absolute;left:1530px;top:430px;transform:rotate(5deg);transform-origin:bottom center;"><div class="thumb" style="width:270px;background:var(--navy);"><i class="mini-h" style="background:#fff;top:38%;left:15%;right:15%;height:12%;"></i><i class="mini-l" style="left:30%;top:60%;width:40%;background:var(--red);"></i></div></div>
+    <div style="position:absolute;left:1040px;width:760px;top:640px;display:flex;justify-content:space-between;">
+      <span class="tag sm">navy-mincho</span><span class="tag sm">自社の色</span><span class="tag sm">イベント用</span>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:880px;display:flex;justify-content:center;">
+      <span class="tag" style="height:76px;font-size:36px;padding:0 44px;border-radius:38px;gap:20px;"><svg class="ico" style="stroke:#fff;width:40px;height:40px;"><use href="#i-doc"/></svg>CLAUDE.md の1行を書き換えると切り替わる</span>
+    </div>
+    <img class="corner" src="assets/arrow.svg" alt="">
   </div></section>
 
-  <!-- 4. 中央に大きな一言 -->
+  <!-- 9. 中央に大きな一言、下に細い紺の帯 -->
   <section class="slide"><div class="canvas">
-    <span class="bar"></span><span class="page-no">page 4</span>
-    <div style="position:absolute;left:var(--pad);right:var(--pad);top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:60px;">
-      <p class="big">全自動より、<br><b>1枚ずつ選ぶ</b></p>
-      <p class="lead">言いたいことがずれず、見せ方も単調にならない</p>
+    <span class="bar"></span><span class="page-no">page 9</span>
+    <div style="position:absolute;left:var(--pad);right:var(--pad);top:0;bottom:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <p class="big" style="font-size:150px;">案を見比べて、<br><b>1枚ずつ決める</b></p>
     </div>
-    <img class="go" src="assets/arrow.svg" alt="" style="position:absolute;right:100px;bottom:70px;width:90px;height:90px;filter:invert(1);">
+    <div class="band"><img src="assets/arrow.svg" alt="">言いたいことがぶれず、ページごとに見せ方を変えられる</div>
   </div></section>
 
 </div>
