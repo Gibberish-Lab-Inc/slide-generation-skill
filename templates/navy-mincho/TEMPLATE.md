@@ -1,67 +1,67 @@
 # navy-mincho
 
-白地に紺の帯と紺の角丸カード、明朝体の見出し、強調は赤。図とアイコンで説明する、研修や登壇の資料向け。
+White background with navy bands and navy rounded cards, Mincho (serif) headlines, red for emphasis. For training and talk decks that explain with diagrams and icons. The sample slides are in Japanese.
 
-![見本](reference/slide2.png)
+![Sample](reference/slide2.png)
 
-## 値
+## Values
 
-| 役割 | 値 |
+| Role | Value |
 | --- | --- |
-| 紺（帯、カードの枠、札、図の線、アイコン） | `#0F2749` |
-| 赤（強調する語、悪い例の札、戻りの線） | `#DC1218` |
-| 本文 | `#000` |
-| 出典、補足 | `#3d464b` |
-| 灰（比べる側の棒、伏せ字の線） | `#b9bec4` |
-| 書体 | Noto Serif JP。見出しと強調は 900、札と図の文字は 700、本文は 300 |
-| 大きさ | 1920×1080。左右の余白は 100〜110px |
+| Navy (bands, card borders, labels, diagram lines, icons) | `#0F2749` |
+| Red (emphasized words, "bad example" labels, feedback lines) | `#DC1218` |
+| Body text | `#000` |
+| Sources, secondary text | `#3d464b` |
+| Gray (comparison bars, placeholder lines) | `#b9bec4` |
+| Font | Noto Serif JP. 900 for headlines and emphasis, 700 for labels and diagram text, 300 for body |
+| Size | 1920×1080. Side margins 100–110px |
 
-## 部品（base.html のクラス）
+## Components (classes in base.html)
 
-| クラス | 使いどころ |
+| Class | Use |
 | --- | --- |
-| `.h1`, `.title` | 上の見出し。強調する語を `<b>` で赤にする |
-| `.big` | 中央に置く大きな一言 |
-| `.lead` | 見出しの下の一文、本文 |
-| `.bar`, `.page-no` | 左上の黒い短い線と、右上の page 表記 |
-| `.corner` | 右下の小さな黒い矢印。帯のないページに置く |
-| `.src` | 下端の小さな出典 |
-| `.pill` | 大きな紺の札（表紙の「サンプル ↘」など） |
-| `.tag` | 小さな紺の札。`.red` で赤、`.sm` で小さく |
-| `.card` | 紺の角丸の枠。最初の子に `.tag` を置くと上辺にのる。`.center` で札を中央に、`.red` で枠を赤に |
-| `.node` | 図の中の小さな箱。アイコンと短い語を入れる。`.ghost` で点線の灰（比べる前の側） |
-| `.ico`, `.ring` | 線のアイコン（`<svg class="ico"><use href="#i-doc"/></svg>`）。`.ring` で丸く囲む |
-| `.wire` | 図の線と矢印を引く SVG。`marker-end="url(#ah)"` で紺、`#ahr` で赤の矢じり |
-| `.arrow-r`, `.arrow-big` | 箱と箱をつなぐ三角の矢印。`.arrow-big` は前後をつなぐ赤い大矢印 |
-| `.band` | 下の紺の帯。左に白い矢印、右に一言のまとめ。`.thin` で細くもできるが、ふつうは太いまま使う |
-| `.head` | 上の紺の見出し帯。見出しを白で大きく出す |
-| `.side` | 左の紺の帯。page 表記、短い線、大きな見出し、下に白い矢印 |
-| `.conds` | 縦に並べる小さなカード（条件1〜3 など）の入れ物 |
-| `.steps` | 手順のカード（札、丸のアイコン、見出し、説明）を縦に並べる入れ物 |
-| `.hbars` | 横棒グラフ。1行が項目名・棒・値。強調する行の棒と値に `.hi` を付けると赤になる |
-| `.thumb`, `.mini-*` | 図の中に置く小さなスライドの見本（HTML で組んだ見た目） |
-| `.draft` | 画像生成の案の見本。枠と札の中に、画像アイコンやグラフを SVG で描く（画像らしい見た目） |
+| `.h1`, `.title` | Top headline. Wrap emphasized words in `<b>` to make them red |
+| `.big` | One big statement in the center |
+| `.lead` | A sentence under the headline, body text |
+| `.bar`, `.page-no` | Short black bar at top left and the "page N" label at top right |
+| `.corner` | Small black arrow at bottom right. For pages without a band |
+| `.src` | Small source line at the bottom |
+| `.pill` | Large navy label (e.g. "サンプル ↘" on the cover) |
+| `.tag` | Small navy label. `.red` for red, `.sm` for smaller |
+| `.card` | Navy rounded frame. A `.tag` as the first child sits on the top border. `.center` centers the tag, `.red` makes the frame red |
+| `.node` | Small box inside a diagram, with an icon and a short phrase. `.ghost` makes it dashed gray (the "before" side) |
+| `.ico`, `.ring` | Line icons (`<svg class="ico"><use href="#i-doc"/></svg>`). `.ring` puts them in a circle |
+| `.wire` | SVG for diagram lines and arrows. `marker-end="url(#ah)"` for a navy arrowhead, `#ahr` for red |
+| `.arrow-r`, `.arrow-big` | Triangle arrows between boxes. `.arrow-big` is the big red arrow between before and after |
+| `.band` | Navy band at the bottom, white arrow on the left, one-line summary on the right. `.thin` exists but use the full height by default |
+| `.head` | Navy headline band at the top, headline in large white text |
+| `.side` | Navy band on the left: page label, short bar, large headline, white arrow at the bottom |
+| `.conds` | Container for small stacked cards (conditions 1–3, etc.) |
+| `.steps` | Container for stacked step cards (label, ring icon, heading, description) |
+| `.hbars` | Horizontal bar chart. Each row is label, bar, value. Add `.hi` to a row's bar and value to make it red |
+| `.thumb`, `.mini-*` | Small slide thumbnail inside a diagram (HTML-looking) |
+| `.draft` | Image-generation draft thumbnail. Picture icon or chart drawn in SVG inside a framed, labeled card (image-looking) |
 
-アイコンは base.html の冒頭の `<symbol>` にある。doc、code、target、chat、users、check、cross、chart、bulb、image、layers、pen、book、folder。足すときは 24×24 の線だけで描く。
+The icons are `<symbol>`s at the top of base.html: doc, code, target, chat, users, check, cross, chart, bulb, image, layers, pen, book, folder. New icons should be 24×24 line drawings.
 
-## 案の構成の候補
+## Candidate layouts
 
-reference/ の9枚がそれぞれの見本。
+Each of the nine images in reference/ is the model for one layout.
 
-1. 中央に題、下に紺の帯（slide1.png）。表紙や章の扉
-2. 左に分岐の図、右に決まりのカード3枚（slide2.png）。1つのことから何が分かれるかと、その中身
-3. 左右の比較。赤の札が悪い例、紺の札がよい例、下に要点の札（slide3.png）
-4. 中央に横棒グラフ（slide4.png）。数字で示すページ。出典を下端に書く
-5. 左右のカードで役割分担を見せ、間を「選ぶ」の矢印でつなぐ（slide5.png）
-6. 上に紺の見出し帯、下に前と後の流れ、間に赤い大矢印（slide6.png）。やり方を変える話
-7. 左に紺の帯、右に手順のカード4枚（slide7.png）。手順や要点を並べる
-8. 左にフォルダから分かれる図、右に重ねた見本3枚（slide8.png）。仕組みと結果をつなぐ
-9. 中央に大きな一言、下に紺の帯（slide9.png）。結論や問いかけ
+1. Title in the center, navy band at the bottom (slide1.png). Cover or section divider
+2. Branching diagram on the left, three rule cards on the right (slide2.png). What branches out of one idea, and the details
+3. Side-by-side comparison. Red label for the bad example, navy for the good one, key-point labels below (slide3.png)
+4. Horizontal bar chart in the center (slide4.png). Pages that argue with numbers. Source at the bottom
+5. Two cards showing a division of roles, joined by a "選ぶ" (pick) arrow (slide5.png)
+6. Navy headline band on top, before and after flows below, big red arrow between (slide6.png). Changing how something is done
+7. Navy band on the left, four step cards on the right (slide7.png). Steps or key points
+8. Diagram branching from a folder on the left, three stacked thumbnails on the right (slide8.png). Connecting a mechanism to its result
+9. One big statement in the center, navy band at the bottom (slide9.png). Conclusion or question
 
-## 守ること
+## Rules
 
-- 色は上の表のものだけを使う。グラデーション、写真、ロゴは入れない
-- 1枚に言いたいことは1つ。強調の赤は1枚に2〜3か所まで
-- 図の線は紺。赤い線は、戻りや注意など1本だけに使う
-- 数字には出典を `.src` で添える。見本用の仮の数字や仮の出典を載せない
-- 見出しは題ではなく、言いたいことを1文、2行までで書く
+- Use only the colors in the table. No gradients, photos, or logos
+- One message per slide. Red emphasis in 2–3 places per slide at most
+- Diagram lines are navy. Use a single red line only for feedback loops or warnings
+- Put a source on every number with `.src`. Never show placeholder numbers or made-up sources
+- Write the headline as the point in one sentence, two lines max, not as a topic label

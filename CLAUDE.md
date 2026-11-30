@@ -1,23 +1,25 @@
 # CLAUDE.md
 
-スライドを1枚ずつ作るためのリポジトリ。作り方はスキル `make-slide`（`.claude/skills/make-slide/SKILL.md`）に従う。
+A repository for building slides one page at a time. Follow the `make-slide` skill (`.claude/skills/make-slide/SKILL.md`) to build slides, and the `make-template` skill (`.claude/skills/make-template/SKILL.md`) to build and register templates.
 
-## 既定のテンプレート
+Reply to the user in the language they write in.
+
+## Default template
 
 navy-mincho
 
-（使うテンプレートを変えるときは、この1行を `templates/` のフォルダ名に書き換える）
+(To switch templates, replace this one line with a folder name under `templates/`.)
 
-## 置き場所
+## Where things go
 
-| 場所 | 中身 |
+| Path | Contents |
 | --- | --- |
-| `templates/<名前>/` | テンプレート。見た目の正本 |
-| `decks/<デッキ>/` | デッキ。`index.html`、`assets/`、案の `drafts/`、撮影の `shots/`、`slides.pdf` |
-| `sources/` | 話す内容の元になる資料。スライドに書くことはここに合わせる |
+| `templates/<name>/` | Templates. The source of truth for the look |
+| `decks/<deck>/` | Decks: `index.html`, `assets/`, drafts in `drafts/`, screenshots in `shots/`, `slides.pdf` |
+| `sources/` | Source material for the talk. Slide wording and numbers follow it |
 
-## 決まり
+## Rules
 
-- 生成した画像をスライドにそのまま貼らない。案として使い、HTML で組み直す
-- 資料に書いていないこと、根拠のない数字をスライドに足さない
-- APIキーなどの秘密の値を、リポジトリのファイルに書かない
+- Never paste a generated image onto a slide as-is. Use it as a draft and rebuild it in HTML
+- Do not add claims or numbers that are not in the source material
+- Never write secrets such as API keys into repository files
